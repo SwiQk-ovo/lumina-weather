@@ -1,0 +1,29 @@
+# Android / Gradle
+.gradle/
+.gradle-home/
+.gradle-user/
+**/build/
+android/local.properties
+android/.kotlin/
+android/keystore.properties
+keystore/*.jks
+keystore/*.keystore
+keystore/keystore.properties
+
+# Build outputs kept only in release/apk folders
+android/app/release/
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Local previews / temporary browser data
+.tmp-chrome/
+design/__screenshots_tmp/
+scripts/out/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
