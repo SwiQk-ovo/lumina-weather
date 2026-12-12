@@ -1,4 +1,4 @@
-param(
+﻿param(
     [ValidateSet('debug', 'release')]
     [string]$Variant = 'debug',
     [switch]$Install,

@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>浮光天气 · 视觉方案 v1.0</title>
+<style>
+  :root {
+    --ink: #eaf4f8;
+    --muted: #9db2c1;
+    --mint: #7fe7d4;
+    --sky: #7cc7ff;
+    --violet: #b7a4ff;
+    --sun: #ffd18a;
+    --radius-xl: 34px;
+    --radius-lg: 28px;
+    --radius-md: 22px;
+    --glass-border: rgba(255,255,255,.34);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #05090f; color: var(--ink); font-family: "Manrope", "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(1200px 700px at 15% -10%, rgba(38, 91, 112, .45), transparent 60%),
+      radial-gradient(900px 600px at 100% 20%, rgba(98, 74, 160, .28), transparent 60%),
+      linear-gradient(145deg, #05090f 0%, #081522 48%, #050a10 100%);
+    padding: 48px 54px 60px;
+  }
+  .noise::after {
+    content: "";
+    position: absolute; inset: 0; pointer-events: none; opacity: .035; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.83' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
+  }
+  .board-head { max-width: 1480px; margin: 0 auto 34px; display: flex; align-items: flex-end; justify-content: space-between; gap: 28px; }
+  .eyebrow { font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: var(--mint); font-weight: 700; }
+  h1 { font-size: 43px; line-height: 1.02; margin: 10px 0 12px; font-weight: 650; letter-spacing: -.04em; }
+  .sub { max-width: 610px; color: var(--muted); font-size: 14px; line-height: 1.75; }
+  .meta { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+  .pill { border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04); border-radius: 999px; padding: 8px 13px; color: #c9dae4; font-size: 11px; letter-spacing: .04em; white-space: nowrap; }
+  .stage { max-width: 1480px; margin: 0 auto; display: grid; grid-template-columns: 320px 1fr 1fr; gap: 38px; align-items: start; }
+  .notes { padding-top: 16px; }
+  .notes h2 { font-size: 13px; letter-spacing: .18em; color: #d7e6ee; text-transform: uppercase; margin: 0 0 16px; font-weight: 700; }
+  .note { border-left: 1px solid rgba(127,231,212,.32); padding: 0 0 20px 18px; margin-bottom: 10px; }
+  .note b { display: block; font-size: 14px; margin-bottom: 7px; color: #f2fbff; }
+  .note p { margin: 0; font-size: 12px; line-height: 1.75; color: var(--muted); }
+  .swatches { display: flex; gap: 7px; margin: 8px 0 22px; }
+  .swatch { width: 32px; height: 32px; border-radius: 11px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); }
+  .type-row { display: flex; align-items: baseline; gap: 12px; margin: 9px 0; color: #dceaf1; }
+  .type-row span { font-size: 10px; color: #6f8796; width: 44px; letter-spacing: .08em; }
+  .type-row b { font-weight: 600; }
+  .type-temp { font-size: 34px; font-weight: 300; letter-spacing: -.05em; }
+  .type-h { font-size: 18px; }
+  .type-b { font-size: 12px; font-weight: 400; color: #b9cbd5; }
+  .phones { display: flex; gap: 30px; justify-content: center; align-items: flex-start; }
+  .phone-wrap { position: relative; }
+  .caption { text-align: center; margin-top: 15px; font-size: 11px; letter-spacing: .14em; color: #6f8796; text-transform: uppercase; }
+  .phone {
+    width: 366px; height: 788px; border-radius: 48px; position: relative; overflow: hidden;
+    border: 1px solid rgba(255,255,255,.18);
+    box-shadow: 0 50px 100px rgba(0,0,0,.55), 0 0 0 7px #0a0d11, 0 0 0 8px rgba(255,255,255,.08);
+    isolation: isolate;
+  }
+  .phone::before {
+    content: ""; position: absolute; z-index: 30; top: 10px; left: 50%; transform: translateX(-50%);
+    width: 104px; height: 27px; border-radius: 999px; background: #05070a; box-shadow: 0 1px 0 rgba(255,255,255,.08);
+  }
+  .screen { position: absolute; inset: 0; overflow: hidden; }
+  .sky { position: absolute; inset: 0; }
+  .dark-sky {
+    background:
+      radial-gradient(440px 340px at 16% 10%, rgba(127,231,212,.16), transparent 62%),
+      radial-gradient(520px 420px at 92% 26%, rgba(124,199,255,.14), transparent 65%),
+      radial-gradient(700px 500px at 50% 110%, rgba(31,101,118,.48), transparent 68%),
+      linear-gradient(168deg, #06101d 0%, #0a2032 46%, #123b4a 100%);
+  }
+  .light-sky {
+    background:
+      radial-gradient(440px 340px at 18% 8%, rgba(255,209,138,.55), transparent 60%),
+      radial-gradient(520px 420px at 92% 26%, rgba(124,199,255,.42), transparent 64%),
+      radial-gradient(700px 500px at 50% 110%, rgba(169,231,226,.55), transparent 68%),
+      linear-gradient(168deg, #eaf6f8 0%, #cfe8ee 52%, #f7fbfa 100%);
+  }
+  .orb { position: absolute; border-radius: 50%; filter: blur(26px); opacity: .8; }
+  .orb.sun { width: 160px; height: 160px; left: 34px; top: 102px; background: radial-gradient(circle, rgba(255,224,168,.9), rgba(255,209,138,0) 69%); animation: breathe 8s ease-in-out infinite; }
+  .orb.moon { width: 132px; height: 132px; right: 32px; top: 116px; background: radial-gradient(circle, rgba(197,227,255,.56), rgba(197,227,255,0) 70%); animation: breathe 10s ease-in-out infinite reverse; }
+  .cloud { position: absolute; border-radius: 999px; filter: blur(17px); opacity: .46; }
+  .c1 { width: 230px; height: 72px; left: -40px; top: 292px; background: rgba(158,194,211,.5); animation: drift 22s linear infinite; }
+  .c2 { width: 280px; height: 92px; right: -80px; top: 350px; background: rgba(149,183,202,.42); animation: drift 30s linear infinite reverse; }
+  .c3 { width: 170px; height: 54px; left: 130px; top: 238px; background: rgba(226,243,250,.32); animation: drift 17s linear infinite; }
+  .snow { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: rgba(255,255,255,.75); filter: blur(.2px); animation: fall linear infinite; }
+  .snow.s1 { left: 18%; top: -6%; animation-duration: 11s; animation-delay: -2s; }
+  .snow.s2 { left: 34%; top: -12%; width: 2px; height: 2px; animation-duration: 14s; animation-delay: -7s; opacity: .7; }
+  .snow.s3 { left: 56%; top: -8%; animation-duration: 9s; animation-delay: -4s; }
+  .snow.s4 { left: 72%; top: -14%; width: 4px; height: 4px; animation-duration: 16s; animation-delay: -9s; opacity: .55; }
+  .snow.s5 { left: 86%; top: -5%; width: 2px; height: 2px; animation-duration: 13s; animation-delay: -1s; opacity: .8; }
+  .grain { position: absolute; inset: 0; z-index: 2; opacity: .05; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.8'/%3E%3C/svg%3E"); }
+  .ui { position: relative; z-index: 5; height: 100%; display: flex; flex-direction: column; padding: 0 17px; }
+  .status { height: 42px; display: flex; align-items: center; justify-content: space-between; padding: 0 7px; font-size: 10px; letter-spacing: .04em; color: rgba(236,248,252,.88); font-weight: 600; }
+  .light .status { color: rgba(12,34,45,.72); }
+  .status-icons { display: flex; gap: 5px; align-items: center; }
+  .status-icons i { display: block; width: 12px; height: 7px; border: 1px solid currentColor; border-radius: 2px; opacity: .8; }
+  .status-icons i:last-child { width: 9px; height: 5px; border: 0; background: currentColor; border-radius: 1px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; margin-top: 3px; padding: 0 3px; }
+  .place { display: flex; align-items: center; gap: 7px; font-size: 19px; font-weight: 650; letter-spacing: -.02em; color: #f4fbff; text-shadow: 0 1px 12px rgba(0,0,0,.18); }
+  .light .place { color: #0a1a24; }
+  .pin { width: 6px; height: 6px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 4px rgba(127,231,212,.14); }
+  .loc-sub { font-size: 9px; color: rgba(196,218,228,.7); margin-left: 2px; letter-spacing: .04em; }
+  .light .loc-sub { color: rgba(52,83,98,.62); }
+  .actions { display: flex; gap: 8px; }
+  .icon-btn { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.075); backdrop-filter: blur(16px) saturate(160%); box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 8px 18px rgba(0,0,0,.12); color: rgba(241,251,255,.9); }
+  .light .icon-btn { border-color: rgba(255,255,255,.65); background: rgba(255,255,255,.44); color: #163746; box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 8px 18px rgba(24,70,82,.08); }
+  .hero { position: relative; padding: 24px 8px 0; }
+  .hero-temp { font-size: 104px; line-height: .82; font-weight: 200; letter-spacing: -.085em; color: #f7fdff; text-shadow: 0 8px 40px rgba(0,0,0,.18); font-variant-numeric: tabular-nums; }
+  .light .hero-temp { color: #0b1f2b; text-shadow: 0 10px 30px rgba(255,255,255,.35); }
+  .degree { font-size: 42px; vertical-align: top; letter-spacing: -.03em; font-weight: 300; opacity: .92; }
+  .hero-line { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 14px; font-weight: 650; color: #e8f6fb; }
+  .light .hero-line { color: #13313f; }
+  .hero-sub { display: flex; gap: 11px; margin-top: 8px; font-size: 10px; color: rgba(188,211,222,.78); letter-spacing: .01em; }
+  .light .hero-sub { color: rgba(53,85,98,.7); }
+  .hero-sub b { font-weight: 650; color: #e9f7fb; }
+  .light .hero-sub b { color: #173846; }
+  .hero-glyph { position: absolute; right: 8px; top: 55px; width: 94px; height: 74px; opacity: .95; }
+  .g-sun { position: absolute; right: 5px; top: 0; width: 48px; height: 48px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff4d6, #ffd18a 55%, #f0a454); box-shadow: 0 0 44px rgba(255,209,138,.5); animation: breathe 5.4s ease-in-out infinite; }
+  .g-cloud { position: absolute; left: 0; bottom: 0; width: 83px; height: 35px; border-radius: 999px; background: linear-gradient(180deg, rgba(247,252,255,.96), rgba(197,224,235,.9)); box-shadow: 0 12px 26px rgba(4,20,31,.22); }
+  .g-cloud::before { content: ""; position: absolute; left: 17px; top: -17px; width: 38px; height: 38px; border-radius: 50%; background: inherit; }
+  .g-cloud::after { content: ""; position: absolute; left: 42px; top: -11px; width: 28px; height: 28px; border-radius: 50%; background: inherit; }
+  .glass {
+    position: relative; border-radius: var(--radius-md); border: 1px solid rgba(255,255,255,.2);
+    background: linear-gradient(150deg, rgba(255,255,255,.155), rgba(255,255,255,.06));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.24), inset 0 -1px 0 rgba(0,0,0,.08), 0 18px 38px rgba(0,0,0,.13);
+    backdrop-filter: blur(22px) saturate(145%);
+    overflow: hidden;
+  }
+  .glass::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+    background: linear-gradient(140deg, rgba(255,255,255,.55), rgba(255,255,255,.08) 42%, rgba(255,255,255,.18));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  }
+  .light .glass { border-color: rgba(255,255,255,.7); background: linear-gradient(150deg, rgba(255,255,255,.64), rgba(255,255,255,.38)); box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 18px 38px rgba(31,78,94,.11); }
+  .minutely { margin-top: 20px; padding: 13px 14px 11px; }
+  .mini-head { display: flex; align-items: center; justify-content: space-between; }
+  .mini-title { display: flex; align-items: center; gap: 7px; font-size: 10px; font-weight: 700; letter-spacing: .02em; color: #eaf8fc; }
+  .light .mini-title { color: #133644; }
+  .drop { width: 15px; height: 15px; display: grid; place-items: center; color: var(--sky); }
+  .mini-note { font-size: 8px; color: rgba(191,216,226,.62); letter-spacing: .06em; }
+  .light .mini-note { color: rgba(58,92,106,.6); }
+  .mini-main { display: flex; align-items: flex-end; justify-content: space-between; margin-top: 8px; gap: 10px; }
+  .mini-copy { font-size: 15px; font-weight: 650; letter-spacing: -.02em; color: #f4fcff; }
+  .light .mini-copy { color: #0d2b39; }
+  .mini-copy span { font-size: 9px; font-weight: 500; color: rgba(190,215,225,.66); margin-left: 5px; letter-spacing: 0; }
+  .light .mini-copy span { color: rgba(55,88,103,.62); }
+  .spark { width: 142px; height: 30px; overflow: visible; }
+  .spark path.line { fill: none; stroke: url(#sparkGrad); stroke-width: 1.7; stroke-linecap: round; }
+  .spark path.area { fill: url(#sparkArea); opacity: .55; }
+  .section { margin-top: 18px; }
+  .sec-head { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 9px; }
+  .sec-title { font-size: 10px; font-weight: 700; letter-spacing: .12em; color: rgba(224,240,247,.82); text-transform: uppercase; }
+  .light .sec-title { color: rgba(20,54,69,.66); }
+  .sec-more { font-size: 9px; color: rgba(183,208,219,.56); letter-spacing: .04em; }
+  .hourly { display: flex; gap: 8px; overflow: hidden; padding: 2px 1px 6px; }
+  .hour { flex: 0 0 45px; height: 105px; border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 10px 0 9px; border: 1px solid rgba(255,255,255,.15); background: linear-gradient(160deg, rgba(255,255,255,.13), rgba(255,255,255,.045)); backdrop-filter: blur(14px); }
+  .hour.active { background: linear-gradient(160deg, rgba(127,231,212,.25), rgba(124,199,255,.10)); border-color: rgba(127,231,212,.38); box-shadow: 0 9px 24px rgba(30,133,130,.12), inset 0 1px 0 rgba(255,255,255,.3); }
+  .light .hour { border-color: rgba(255,255,255,.68); background: linear-gradient(160deg, rgba(255,255,255,.55), rgba(255,255,255,.25)); }
+  .light .hour.active { background: linear-gradient(160deg, rgba(255,255,255,.8), rgba(167,233,225,.40)); border-color: rgba(66,170,160,.44); }
+  .hour .t { font-size: 8px; letter-spacing: .03em; color: rgba(204,224,232,.7); }
+  .light .hour .t { color: rgba(43,77,92,.68); }
+  .hour .ico { width: 21px; height: 21px; position: relative; }
+  .hour .temp { font-size: 14px; font-weight: 650; letter-spacing: -.02em; color: #f3fbff; }
+  .light .hour .temp { color: #0d2937; }
+  .hour .pop { font-size: 7px; color: rgba(145,206,255,.82); letter-spacing: .02em; }
+  .ico-sun { width: 15px; height: 15px; border-radius: 50%; background: #ffd18a; box-shadow: 0 0 12px rgba(255,209,138,.55); position: absolute; left: 3px; top: 1px; }
+  .ico-cloud { position: absolute; width: 18px; height: 8px; border-radius: 99px; background: #dceef5; left: 3px; bottom: 2px; box-shadow: 0 3px 8px rgba(0,0,0,.12); }
+  .ico-cloud::before { content: ""; position: absolute; width: 10px; height: 10px; border-radius: 50%; background: inherit; left: 3px; top: -5px; }
+  .ico-snow { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #dff6ff; box-shadow: 4px 4px 0 #dff6ff, -3px 6px 0 #dff6ff, 7px 0 0 #dff6ff; left: 5px; bottom: 1px; }
+  .daily { border-radius: var(--radius-md); overflow: hidden; }
+  .day { display: grid; grid-template-columns: 44px 25px 1fr 55px; align-items: center; gap: 8px; padding: 9px 12px; border-bottom: 1px solid rgba(255,255,255,.075); }
+  .day:last-child { border-bottom: 0; }
+  .day .d { font-size: 10px; font-weight: 600; color: rgba(232,246,251,.9); }
+  .day .cond { font-size: 8px; color: rgba(177,205,217,.65); margin-top: 2px; }
+  .light .day .d { color: #143543; }
+  .light .day .cond { color: rgba(52,85,100,.62); }
+  .range { height: 4px; border-radius: 99px; background: rgba(255,255,255,.10); position: relative; overflow: visible; }
+  .light .range { background: rgba(17,60,75,.09); }
+  .range .fill { position: absolute; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #7cc7ff, #ffd18a); }
+  .range .dot { position: absolute; top: 50%; width: 6px; height: 6px; border-radius: 50%; background: #fff; transform: translate(-50%, -50%); box-shadow: 0 0 0 2px rgba(255,255,255,.18); }
+  .temps { display: flex; justify-content: space-between; font-size: 9px; font-variant-numeric: tabular-nums; color: rgba(213,232,240,.82); }
+  .temps b { color: #fff; font-weight: 650; }
+  .light .temps { color: rgba(43,77,92,.68); }
+  .light .temps b { color: #0c2937; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .small-card { padding: 12px; min-height: 96px; }
+  .small-label { display: flex; align-items: center; gap: 5px; font-size: 8px; letter-spacing: .08em; color: rgba(190,216,226,.62); text-transform: uppercase; }
+  .light .small-label { color: rgba(47,83,98,.62); }
+  .aqi-row { display: flex; align-items: flex-end; gap: 7px; margin-top: 9px; }
+  .aqi-num { font-size: 31px; line-height: .9; font-weight: 300; letter-spacing: -.05em; color: #eafcff; }
+  .light .aqi-num { color: #0b2a37; }
+  .aqi-tag { font-size: 8px; padding: 3px 6px; border-radius: 99px; color: #06251f; background: var(--mint); font-weight: 700; margin-bottom: 4px; }
+  .aqi-bars { display: flex; gap: 3px; margin-top: 10px; align-items: flex-end; height: 21px; }
+  .aqi-bars i { flex: 1; border-radius: 3px 3px 1px 1px; background: linear-gradient(180deg, rgba(127,231,212,.9), rgba(127,231,212,.22)); }
+  .sun-arc { position: relative; height: 43px; margin-top: 7px; overflow: hidden; }
+  .sun-arc svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .sun-dot { position: absolute; width: 7px; height: 7px; left: 56%; top: 4px; border-radius: 50%; background: #ffd18a; box-shadow: 0 0 12px rgba(255,209,138,.8); }
+  .sun-times { display: flex; justify-content: space-between; font-size: 8px; color: rgba(200,222,231,.65); margin-top: 2px; }
+  .light .sun-times { color: rgba(49,84,98,.64); }
+  .nav-space { flex: 1; }
+  .nav { height: 56px; margin: 0 2px 14px; border-radius: 999px; display: flex; align-items: center; justify-content: space-around; padding: 0 5px; border: 1px solid rgba(255,255,255,.24); background: rgba(14,27,40,.42); backdrop-filter: blur(28px) saturate(160%); box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 18px 36px rgba(0,0,0,.26); position: relative; overflow: hidden; }
+  .light .nav { border-color: rgba(255,255,255,.8); background: rgba(255,255,255,.52); box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 18px 36px rgba(31,78,94,.14); }
+  .nav-item { width: 66px; height: 40px; border-radius: 999px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 7px; letter-spacing: .04em; color: rgba(196,219,228,.56); position: relative; z-index: 2; }
+  .nav-item.active { color: #06251f; background: linear-gradient(145deg, rgba(127,231,212,.92), rgba(124,199,255,.80)); box-shadow: 0 8px 22px rgba(47,183,170,.25), inset 0 1px 0 rgba(255,255,255,.55); }
+  .light .nav-item { color: rgba(33,71,86,.55); }
+  .light .nav-item.active { color: #06332d; }
+  .nav-ico { font-size: 14px; line-height: 1; font-weight: 400; }
+  .homebar { position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); width: 104px; height: 4px; border-radius: 99px; background: rgba(255,255,255,.54); z-index: 9; }
+  .light .homebar { background: rgba(13,40,51,.3); }
+  .fade-bottom { position: absolute; left: 0; right: 0; bottom: 0; height: 120px; z-index: 4; pointer-events: none; background: linear-gradient(0deg, rgba(4,13,22,.5), transparent); }
+  .light .fade-bottom { background: linear-gradient(0deg, rgba(238,248,249,.55), transparent); }
+  @keyframes breathe { 0%, 100% { transform: scale(1); opacity: .72; } 50% { transform: scale(1.08); opacity: 1; } }
+  @keyframes drift { 0% { transform: translateX(-20px); } 50% { transform: translateX(24px); } 100% { transform: translateX(-20px); } }
+  @keyframes fall { 0% { transform: translate3d(0, 0, 0); opacity: 0; } 12% { opacity: .9; } 100% { transform: translate3d(-18px, 820px, 0); opacity: 0; } }
+  .footer { max-width: 1480px; margin: 34px auto 0; display: flex; justify-content: space-between; gap: 20px; font-size: 10px; color: #5d7482; letter-spacing: .05em; border-top: 1px solid rgba(255,255,255,.08); padding-top: 18px; }
+  @media (max-width: 1320px) {
+    body { padding: 32px 24px 50px; }
+    .stage { grid-template-columns: 1fr 1fr; }
+    .notes { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .notes h2 { grid-column: 1 / -1; }
+    .note { border-left: 0; border-top: 1px solid rgba(127,231,212,.28); padding: 14px 0 0; }
+  }
+  @media (max-width: 860px) {
+    .board-head { display: block; }
+    .meta { justify-content: flex-start; margin-top: 18px; }
+    .phones { flex-direction: column; align-items: center; }
+    .stage { display: block; }
+    .notes { display: block; margin-bottom: 28px; }
+    .note { border-left: 1px solid rgba(127,231,212,.32); border-top: 0; padding: 0 0 18px 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="board-head">
+  <div>
+    <div class="eyebrow">Lumina Weather · Visual Direction v1.0</div>
+    <h1>浮光天气<br/>把天气，做成一块会呼吸的玻璃。</h1>
+    <div class="sub">液态玻璃 · 动态天空 · 深浅双主题 · 克制的信息密度。背景不是图片，而是随天气与时间实时绘制的 Canvas；玻璃不是白色半透明，而是采样背景、模糊、折射、再叠一层边缘高光。</div>
+  </div>
+  <div class="meta">
+    <div class="pill">Kotlin · Jetpack Compose</div>
+    <div class="pill">Android 8.0+</div>
+    <div class="pill">AGSL 折射 · API 33+</div>
+    <div class="pill">Open-Meteo / CAMS</div>
+  </div>
+</div>
+
+<div class="stage">
+  <aside class="notes">
+    <h2>Design Notes</h2>
+    <div class="note">
+      <b>01 / 玻璃有三层</b>
+      <p>背景采样 + 模糊/折射，渐变底色，1dp 高光描边与顶部内侧高光。少一层，就会变成普通半透明卡片。</p>
+    </div>
+    <div class="note">
+      <b>02 / 天空是主角</b>
+      <p>天气码 + 昼夜 + 时间共同决定天空色。切换天气时 900ms 插值，不闪屏；雨雪是 Canvas 粒子，不是 GIF。</p>
+    </div>
+    <div class="note">
+      <b>03 / 信息分层</b>
+      <p>第一眼：温度与天气；第二眼：两小时会不会下雨；第三眼：10 天与空气。细节放进 Bento，不堆在首屏。</p>
+    </div>
+    <div class="note">
+      <b>04 / 深色不是反色</b>
+      <p>深色是深夜海面，浅色是晨雾玻璃。两套 sky palette、两套玻璃白度、两套阴影，分别调过。</p>
+    </div>
+    <h2 style="margin-top:28px">Palette</h2>
+    <div class="swatches">
+      <div class="swatch" style="background:#06101d"></div>
+      <div class="swatch" style="background:#0a2032"></div>
+      <div class="swatch" style="background:#123b4a"></div>
+      <div class="swatch" style="background:#7fe7d4"></div>
+      <div class="swatch" style="background:#7cc7ff"></div>
+      <div class="swatch" style="background:#ffd18a"></div>
+      <div class="swatch" style="background:#b7a4ff"></div>
+    </div>
+    <h2>Type Scale</h2>
+    <div class="type-row"><span>DISPLAY</span><b class="type-temp">-4°</b></div>
+    <div class="type-row"><span>H1</span><b class="type-h">未来 10 天</b></div>
+    <div class="type-row"><span>BODY</span><b class="type-b">体感 -7° · 西北风 2 级</b></div>
+    <div class="type-row"><span>LABEL</span><b class="type-b" style="font-size:9px;letter-spacing:.12em">AIR QUALITY</b></div>
+    <h2 style="margin-top:26px">Motion</h2>
+    <div class="note" style="border-color:rgba(124,199,255,.35)">
+      <b>呼吸，而不是闪烁</b>
+      <p>太阳光晕 8s 呼吸；云 17–30s 漂移；列表进入 40ms 阶梯；所有循环动画在「减少动态效果」下停止。</p>
+    </div>
+  </aside>
+
+  <div class="phones">
+    <div class="phone-wrap">
+      <div class="phone dark">
+        <div class="screen">
+          <div class="sky dark-sky"></div>
+          <div class="orb moon"></div>
+          <div class="cloud c1"></div>
+          <div class="cloud c2"></div>
+          <div class="cloud c3"></div>
+          <div class="snow s1"></div><div class="snow s2"></div><div class="snow s3"></div><div class="snow s4"></div><div class="snow s5"></div>
+          <div class="grain"></div>
+          <div class="ui">
+            <div class="status"><span>9:41</span><div class="status-icons"><span>●●●</span><i></i><i></i></div></div>
+            <div class="topbar">
+              <div>
+                <div class="place"><span class="pin"></span>北京<span class="loc-sub">定位</span></div>
+              </div>
+              <div class="actions">
+                <div class="icon-btn">⌕</div>
+                <div class="icon-btn">↻</div>
+              </div>
+            </div>
+            <div class="hero">
+              <div class="hero-temp">-4<span class="degree">°</span></div>
+              <div class="hero-line">多云 <span style="font-weight:400;color:rgba(191,216,226,.7);font-size:10px">体感 -7°</span></div>
+              <div class="hero-sub"><span>最高 <b>-1°</b></span><span>最低 <b>-8°</b></span><span>西北风 <b>2 级</b></span></div>
+              <div class="hero-glyph"><div class="g-sun"></div><div class="g-cloud"></div></div>
+            </div>
+
+            <div class="glass minutely">
+              <div class="mini-head">
+                <div class="mini-title"><span class="drop">◔</span> 分钟级降水</div>
+                <div class="mini-note">未来 2 小时</div>
+              </div>
+              <div class="mini-main">
+                <div class="mini-copy">18 分钟后可能飘雪<span>强度 0.3mm/h</span></div>
+                <svg class="spark" viewBox="0 0 142 30" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="sparkGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7fe7d4"/><stop offset="1" stop-color="#7cc7ff"/></linearGradient>
+                    <linearGradient id="sparkArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc7ff" stop-opacity=".5"/><stop offset="1" stop-color="#7cc7ff" stop-opacity="0"/></linearGradient>
+                  </defs>
+                  <path class="area" d="M0,26 L0,24 C8,24 10,21 18,20 C26,19 29,22 37,18 C45,14 48,8 57,7 C66,6 69,12 78,10 C87,8 91,4 100,6 C109,8 113,15 122,14 C131,13 136,18 142,17 L142,30 L0,30 Z"/>
+                  <path class="line" d="M0,24 C8,24 10,21 18,20 C26,19 29,22 37,18 C45,14 48,8 57,7 C66,6 69,12 78,10 C87,8 91,4 100,6 C109,8 113,15 122,14 C131,13 136,18 142,17"/>
+                </svg>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="sec-head"><div class="sec-title">24 小时</div><div class="sec-more">逐小时预报</div></div>
+              <div class="hourly">
+                <div class="hour active"><span class="t">现在</span><div class="ico"><span class="ico-sun" style="left:3px;top:1px"></span><span class="ico-cloud"></span></div><span class="temp">-4°</span><span class="pop">10%</span></div>
+                <div class="hour"><span class="t">13:00</span><div class="ico"><span class="ico-sun" style="left:3px;top:1px"></span><span class="ico-cloud"></span></div><span class="temp">-3°</span><span class="pop">10%</span></div>
+                <div class="hour"><span class="t">14:00</span><div class="ico"><span class="ico-cloud" style="left:1px;bottom:4px"></span><span class="ico-snow" style="left:9px;bottom:2px"></span></div><span class="temp">-2°</span><span class="pop">35%</span></div>
+                <div class="hour"><span class="t">15:00</span><div class="ico"><span class="ico-cloud" style="left:1px;bottom:4px"></span><span class="ico-snow" style="left:9px;bottom:2px"></span></div><span class="temp">-3°</span><span class="pop">45%</span></div>
+                <div class="hour"><span class="t">16:00</span><div class="ico"><span class="ico-cloud"></span></div><span class="temp">-4°</span><span class="pop">20%</span></div>
+                <div class="hour"><span class="t">17:00</span><div class="ico"><span class="ico-cloud"></span></div><span class="temp">-5°</span><span class="pop">10%</span></div>
+                <div class="hour"><span class="t">18:00</span><div class="ico"><span class="ico-cloud"></span></div><span class="temp">-6°</span><span class="pop">5%</span></div>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="sec-head"><div class="sec-title">未来 10 天</div><div class="sec-more">温度区间</div></div>
+              <div class="glass daily">
+                <div class="day"><div><div class="d">今天</div><div class="cond">多云</div></div><div class="ico" style="position:relative"><span class="ico-sun" style="left:2px;top:0"></span><span class="ico-cloud" style="left:2px;bottom:2px"></span></div><div class="range"><div class="fill" style="left:12%;width:68%"></div><div class="dot" style="left:46%"></div></div><div class="temps"><b>-1°</b><span>-8°</span></div></div>
+                <div class="day"><div><div class="d">周日</div><div class="cond">小雪</div></div><div class="ico" style="position:relative"><span class="ico-cloud" style="left:1px;bottom:5px"></span><span class="ico-snow" style="left:9px;bottom:2px"></span></div><div class="range"><div class="fill" style="left:18%;width:58%"></div><div class="dot" style="left:52%"></div></div><div class="temps"><b>-2°</b><span>-9°</span></div></div>
+                <div class="day"><div><div class="d">周一</div><div class="cond">晴</div></div><div class="ico" style="position:relative"><span class="ico-sun" style="left:3px;top:2px"></span></div><div class="range"><div class="fill" style="left:34%;width:48%"></div><div class="dot" style="left:62%"></div></div><div class="temps"><b>1°</b><span>-7°</span></div></div>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="two">
+                <div class="glass small-card">
+                  <div class="small-label">空气质量</div>
+                  <div class="aqi-row"><div class="aqi-num">42</div><div class="aqi-tag">优</div></div>
+                  <div class="aqi-bars"><i style="height:35%"></i><i style="height:48%"></i><i style="height:42%"></i><i style="height:58%"></i><i style="height:40%"></i><i style="height:30%"></i><i style="height:24%"></i></div>
+                </div>
+                <div class="glass small-card">
+                  <div class="small-label">日出 · 日落</div>
+                  <div class="sun-arc">
+                    <svg viewBox="0 0 130 44" preserveAspectRatio="none">
+                      <path d="M6,42 C22,8 108,8 124,42" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="1" stroke-dasharray="2 3"/>
+                      <path d="M6,42 C22,8 108,8 124,42" fill="none" stroke="url(#sunGrad)" stroke-width="1.3" stroke-dasharray="46 120"/>
+                      <defs><linearGradient id="sunGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7fe7d4"/><stop offset="1" stop-color="#ffd18a"/></linearGradient></defs>
+                    </svg>
+                    <div class="sun-dot"></div>
+                  </div>
+                  <div class="sun-times"><span>07:26</span><span>16:52</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="nav-space"></div>
+            <div class="fade-bottom"></div>
+            <div class="nav">
+              <div class="nav-item active"><span class="nav-ico">☀</span><span>天气</span></div>
+              <div class="nav-item"><span class="nav-ico">⌂</span><span>城市</span></div>
+              <div class="nav-item"><span class="nav-ico">⌁</span><span>趋势</span></div>
+              <div class="nav-item"><span class="nav-ico">◯</span><span>我的</span></div>
+            </div>
+            <div class="homebar"></div>
+          </div>
+        </div>
+      </div>
+      <div class="caption">DARK · 深海夜色</div>
+    </div>
+
+    <div class="phone-wrap">
+      <div class="phone light">
+        <div class="screen">
+          <div class="sky light-sky"></div>
+          <div class="orb sun"></div>
+          <div class="cloud c1" style="background:rgba(255,255,255,.6)"></div>
+          <div class="cloud c2" style="background:rgba(255,255,255,.5)"></div>
+          <div class="cloud c3" style="background:rgba(255,255,255,.55)"></div>
+          <div class="grain"></div>
+          <div class="ui">
+            <div class="status"><span>9:41</span><div class="status-icons"><span>●●●</span><i></i><i></i></div></div>
+            <div class="topbar">
+              <div><div class="place"><span class="pin" style="background:#0c6b63;box-shadow:0 0 0 4px rgba(12,107,99,.12)"></span>北京<span class="loc-sub">定位</span></div></div>
+              <div class="actions"><div class="icon-btn">⌕</div><div class="icon-btn">↻</div></div>
+            </div>
+            <div class="hero">
+              <div class="hero-temp">-4<span class="degree">°</span></div>
+              <div class="hero-line">多云 <span style="font-weight:400;color:rgba(53,85,98,.7);font-size:10px">体感 -7°</span></div>
+              <div class="hero-sub"><span>最高 <b>-1°</b></span><span>最低 <b>-8°</b></span><span>西北风 <b>2 级</b></span></div>
+              <div class="hero-glyph"><div class="g-sun" style="box-shadow:0 0 50px rgba(255,190,90,.55)"></div><div class="g-cloud" style="background:linear-gradient(180deg,#fff,#e6f2f5);box-shadow:0 12px 26px rgba(70,120,130,.18)"></div></div>
+            </div>
+            <div class="glass minutely">
+              <div class="mini-head"><div class="mini-title"><span class="drop" style="color:#24608a">◔</span> 分钟级降水</div><div class="mini-note">未来 2 小时</div></div>
+              <div class="mini-main">
+                <div class="mini-copy">18 分钟后可能飘雪<span>强度 0.3mm/h</span></div>
+                <svg class="spark" viewBox="0 0 142 30" preserveAspectRatio="none">
+                  <path class="area" d="M0,26 L0,24 C8,24 10,21 18,20 C26,19 29,22 37,18 C45,14 48,8 57,7 C66,6 69,12 78,10 C87,8 91,4 100,6 C109,8 113,15 122,14 C131,13 136,18 142,17 L142,30 L0,30 Z" style="fill:url(#sparkArea2);opacity:.55"/>
+                  <path class="line" d="M0,24 C8,24 10,21 18,20 C26,19 29,22 37,18 C45,14 48,8 57,7 C66,6 69,12 78,10 C87,8 91,4 100,6 C109,8 113,15 122,14 C131,13 136,18 142,17" style="stroke:url(#sparkGrad2)"/>
+                  <defs>
+                    <linearGradient id="sparkGrad2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0c6b63"/><stop offset="1" stop-color="#24608a"/></linearGradient>
+                    <linearGradient id="sparkArea2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#24608a" stop-opacity=".4"/><stop offset="1" stop-color="#24608a" stop-opacity="0"/></linearGradient>
+                  </defs>
+                </svg>
+              </div>
+            </div>
+            <div class="section">
+              <div class="sec-head"><div class="sec-title">24 小时</div><div class="sec-more">逐小时预报</div></div>
+              <div class="hourly">
+                <div class="hour active"><span class="t">现在</span><div class="ico"><span class="ico-sun" style="left:3px;top:1px"></span><span class="ico-cloud"></span></div><span class="temp">-4°</span><span class="pop" style="color:#24608a">10%</span></div>
+                <div class="hour"><span class="t">13:00</span><div class="ico"><span class="ico-sun" style="left:3px;top:1px"></span><span class="ico-cloud"></span></div><span class="temp">-3°</span><span class="pop" style="color:#24608a">10%</span></div>
+                <div class="hour"><span class="t">14:00</span><div class="ico"><span class="ico-cloud" style="left:1px;bottom:4px"></span><span class="ico-snow" style="left:9px;bottom:2px;background:#3a7c96;box-shadow:4px 4px 0 #3a7c96,-3px 6px 0 #3a7c96,7px 0 0 #3a7c96"></span></div><span class="temp">-2°</span><span class="pop" style="color:#24608a">35%</span></div>
+                <div class="hour"><span class="t">15:00</span><div class="ico"><span class="ico-cloud" style="left:1px;bottom:4px"></span><span class="ico-snow" style="left:9px;bottom:2px;background:#3a7c96;box-shadow:4px 4px 0 #3a7c96,-3px 6px 0 #3a7c96,7px 0 0 #3a7c96"></span></div><span class="temp">-3°</span><span class="pop" style="color:#24608a">45%</span></div>
+                <div class="hour"><span class="t">16:00</span><div class="ico"><span class="ico-cloud"></span></div><span class="temp">-4°</span><span class="pop" style="color:#24608a">20%</span></div>
+                <div class="hour"><span class="t">17:00</span><div class="ico"><span class="ico-cloud"></span></div><span class="temp">-5°</span><span class="pop" style="color:#24608a">10%</span></div>
+                <div class="hour"><span class="t">18:00</span><div class="ico"><span class="ico-cloud"></span></div><span class="temp">-6°</span><span class="pop" style="color:#24608a">5%</span></div>
+              </div>
+            </div>
+            <div class="section">
+              <div class="sec-head"><div class="sec-title">未来 10 天</div><div class="sec-more">温度区间</div></div>
+              <div class="glass daily">
+                <div class="day"><div><div class="d">今天</div><div class="cond">多云</div></div><div class="ico" style="position:relative"><span class="ico-sun" style="left:2px;top:0"></span><span class="ico-cloud" style="left:2px;bottom:2px"></span></div><div class="range"><div class="fill" style="left:12%;width:68%"></div><div class="dot" style="left:46%"></div></div><div class="temps"><b>-1°</b><span>-8°</span></div></div>
+                <div class="day"><div><div class="d">周日</div><div class="cond">小雪</div></div><div class="ico" style="position:relative"><span class="ico-cloud" style="left:1px;bottom:5px"></span><span class="ico-snow" style="left:9px;bottom:2px;background:#3a7c96;box-shadow:4px 4px 0 #3a7c96,-3px 6px 0 #3a7c96,7px 0 0 #3a7c96"></span></div><div class="range"><div class="fill" style="left:18%;width:58%"></div><div class="dot" style="left:52%"></div></div><div class="temps"><b>-2°</b><span>-9°</span></div></div>
+                <div class="day"><div><div class="d">周一</div><div class="cond">晴</div></div><div class="ico" style="position:relative"><span class="ico-sun" style="left:3px;top:2px"></span></div><div class="range"><div class="fill" style="left:34%;width:48%"></div><div class="dot" style="left:62%"></div></div><div class="temps"><b>1°</b><span>-7°</span></div></div>
+              </div>
+            </div>
+            <div class="section">
+              <div class="two">
+                <div class="glass small-card">
+                  <div class="small-label">空气质量</div>
+                  <div class="aqi-row"><div class="aqi-num">42</div><div class="aqi-tag" style="color:#fff;background:#0c6b63">优</div></div>
+                  <div class="aqi-bars"><i style="height:35%;background:linear-gradient(180deg,#0c6b63,rgba(12,107,99,.15))"></i><i style="height:48%;background:linear-gradient(180deg,#0c6b63,rgba(12,107,99,.15))"></i><i style="height:42%;background:linear-gradient(180deg,#0c6b63,rgba(12,107,99,.15))"></i><i style="height:58%;background:linear-gradient(180deg,#0c6b63,rgba(12,107,99,.15))"></i><i style="height:40%;background:linear-gradient(180deg,#0c6b63,rgba(12,107,99,.15))"></i><i style="height:30%;background:linear-gradient(180deg,#0c6b63,rgba(12,107,99,.15))"></i><i style="height:24%;background:linear-gradient(180deg,#0c6b63,rgba(12,107,99,.15))"></i></div>
+                </div>
+                <div class="glass small-card">
+                  <div class="small-label">日出 · 日落</div>
+                  <div class="sun-arc"><svg viewBox="0 0 130 44" preserveAspectRatio="none"><path d="M6,42 C22,8 108,8 124,42" fill="none" stroke="rgba(14,55,68,.18)" stroke-width="1" stroke-dasharray="2 3"/><path d="M6,42 C22,8 108,8 124,42" fill="none" stroke="url(#sunGrad2)" stroke-width="1.3" stroke-dasharray="46 120"/><defs><linearGradient id="sunGrad2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0c6b63"/><stop offset="1" stop-color="#b86b00"/></linearGradient></defs></svg><div class="sun-dot"></div></div>
+                  <div class="sun-times"><span>07:26</span><span>16:52</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="nav-space"></div>
+            <div class="fade-bottom"></div>
+            <div class="nav">
+              <div class="nav-item active"><span class="nav-ico">☀</span><span>天气</span></div>
+              <div class="nav-item"><span class="nav-ico">⌂</span><span>城市</span></div>
+              <div class="nav-item"><span class="nav-ico">⌁</span><span>趋势</span></div>
+              <div class="nav-item"><span class="nav-ico">◯</span><span>我的</span></div>
+            </div>
+            <div class="homebar"></div>
+          </div>
+        </div>
+      </div>
+      <div class="caption">LIGHT · 晨雾玻璃</div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  <span>浮光天气 / Lumina Weather · Visual Direction v1.0 · 2026-12</span>
+  <span>Glass · Sky · Calm · 由 Canvas 实时绘制</span>
+</div>
+</body>
+</html>

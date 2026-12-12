@@ -1,4 +1,4 @@
-# 浮光天气 · 本地构建环境
+﻿# 浮光天气 · 本地构建环境
 # 用法：. .\scripts\env.ps1
 $ErrorActionPreference = 'Stop'
 
@@ -16,9 +16,12 @@ $env:JAVA_HOME = "$ToolRoot\jdk17"
 $env:ANDROID_HOME = "$ToolRoot\android-sdk"
 $env:ANDROID_SDK_ROOT = $env:ANDROID_HOME
 $env:GRADLE_USER_HOME = Join-Path $script:Root '.gradle-user'
+$env:ANDROID_USER_HOME = Join-Path $script:Root '.android-user'
+New-Item -ItemType Directory -Force -Path $env:ANDROID_USER_HOME | Out-Null
 $env:GRADLE_BIN = "$ToolRoot\gradle-8.9\bin\gradle.bat"
 $env:PATH = "$env:JAVA_HOME\bin;$env:ANDROID_HOME\platform-tools;$env:ANDROID_HOME\build-tools\35.0.0;$env:PATH"
 $env:JAVA_TOOL_OPTIONS = ''
+$env:GRADLE_OPTS = '-Xmx3072m -Dfile.encoding=UTF-8'
 $env:ADB = "$env:ANDROID_HOME\platform-tools\adb.exe"
 if (-not (Test-Path $env:ADB)) { $env:ADB = 'E:\ADB\platform-tools\adb.exe' }
 

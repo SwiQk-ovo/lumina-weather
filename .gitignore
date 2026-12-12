@@ -27,3 +27,5 @@ scripts/out/
 .DS_Store
 Thumbs.db
 *.log
+
+.secrets/
