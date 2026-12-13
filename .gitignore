@@ -36,3 +36,6 @@ deleted-videos-*.txt
 .secrets/
 
 release/*.apk
+
+# 需要 workflow scope 的 GitHub Actions 文件；先放 ci/ 模板，配置好 token 后再启用
+.github/workflows/
