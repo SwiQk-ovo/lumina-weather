@@ -17,6 +17,7 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -1322,8 +1323,8 @@ private fun FooterSection(bundle: WeatherBundle, onOpenSettings: () -> Unit) {
             modifier = Modifier
                 .padding(top = 5.dp)
                 .background(Color.White.copy(alpha = 0.06f), CircleShape)
+                .clickable(onClick = onOpenSettings)
                 .padding(horizontal = 9.dp, vertical = 4.dp)
-                .then(Modifier)
         )
     }
 }
