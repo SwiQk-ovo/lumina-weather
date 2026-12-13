@@ -2,6 +2,7 @@
 .gradle/
 .gradle-home/
 .gradle-user/
+.android-user/
 **/build/
 android/local.properties
 android/.kotlin/
@@ -10,7 +11,8 @@ keystore/*.jks
 keystore/*.keystore
 keystore/keystore.properties
 
-# Build outputs kept only in release/apk folders
+# Build outputs: APK stays in the workspace, release assets go to GitHub Releases
+apk/*.apk
 android/app/release/
 *.iml
 .idea/
@@ -20,12 +22,17 @@ captures/
 
 # Local previews / temporary browser data
 .tmp-chrome/
+.tmp-chrome*/
 design/__screenshots_tmp/
 scripts/out/
 
-# OS / editor
+# OS / editor / local logs
 .DS_Store
 Thumbs.db
 *.log
+deleted-videos-*.txt
 
+# Secrets
 .secrets/
+
+release/*.apk

@@ -2,7 +2,23 @@
 # 用法：. .\scripts\env.ps1
 $ErrorActionPreference = 'Stop'
 
-$script:Root = Split-Path -Parent $PSScriptRoot
+$realRoot = Split-Path -Parent $PSScriptRoot
+# Gradle 的 Java worker 在含中文/空格的路径下会丢失 classpath；用 ASCII junction 绕过。
+if ($realRoot -match '[^\x00-\x7F]') {
+    $link = Join-Path $env:TEMP 'lumina-build'
+    try {
+        if (-not (Test-Path $link)) {
+            New-Item -ItemType Junction -Path $link -Target $realRoot -ErrorAction Stop | Out-Null
+        }
+        $script:Root = $link
+    } catch {
+        $script:Root = $realRoot
+        Write-Warning "无法创建 ASCII 构建 junction，继续使用原路径：$realRoot"
+    }
+} else {
+    $script:Root = $realRoot
+}
+$env:LUMINA_ROOT = $script:Root
 $ToolRoot = 'E:\CateringComm\tools'
 
 if (-not (Test-Path "$ToolRoot\jdk17\bin\java.exe")) {

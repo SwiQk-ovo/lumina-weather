@@ -1,0 +1,14 @@
+{
+  "name": "Lumina Classic",
+  "version": 1,
+  "accent": "#7FE7D4",
+  "glassAlpha": 0.15,
+  "blurRadius": 20.0,
+  "motionScale": 1.0,
+  "greeting": "今天也要抬头看看天空",
+  "footer": "Lumina Weather",
+  "showMinutely": true,
+  "showLifeIndex": true,
+  "minAppVersion": 1,
+  "updatedAt": "2026-12-13T00:00:00Z"
+}

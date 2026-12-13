@@ -25,7 +25,9 @@ android {
         versionCode = 1
         versionName = "1.0.0"
 
-        val githubRepo = (project.findProperty("githubRepo") as? String) ?: ""
+        val githubRepo = (project.findProperty("githubRepo") as? String)
+            ?.takeIf { it.isNotBlank() }
+            ?: "SwiQk-ovo/lumina-weather"
         val updateUrl = (project.findProperty("updateUrl") as? String) ?: ""
         buildConfigField("String", "GITHUB_REPO", "\"$githubRepo\"")
         buildConfigField("String", "UPDATE_URL", "\"$updateUrl\"")

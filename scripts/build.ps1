@@ -8,7 +8,7 @@
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'env.ps1')
 
-$root = Split-Path -Parent $PSScriptRoot
+$root = $env:LUMINA_ROOT
 $android = Join-Path $root 'android'
 
 Push-Location $android
