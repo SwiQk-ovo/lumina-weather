@@ -85,6 +85,8 @@ Release（使用 `android/keystore.properties` 中的固定签名）：
 
 ## 4. 自动更新与热更新
 
+> GitHub Actions 工作流模板在 [`ci/android-workflow.yml`](ci/android-workflow.yml)。当前 token 只有 `repo` 权限，无法推送 `.github/workflows/`（GitHub 要求 `workflow` scope）；配置带 `workflow` 权限的 token 后，把模板复制回 `.github/workflows/android.yml` 即可启用。本地 `publish-github.ps1` 不依赖 Actions，已可直接发布 Release。
+
 ### 4.1 APK 更新
 
 1. GitHub Actions 在 `v*` tag 上构建签名 APK；
