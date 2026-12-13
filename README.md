@@ -36,12 +36,12 @@
 直接安装工作区内的签名包：
 
 ```text
-apk/浮光天气-v1.0.0.apk
+apk/浮光天气-v1.0.1.apk
 ```
 
 或从 GitHub Release 下载：
 
-https://github.com/SwiQk-ovo/lumina-weather/releases/tag/v1.0.0
+https://github.com/SwiQk-ovo/lumina-weather/releases/latest
 
 或使用 ADB：
 
