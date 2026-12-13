@@ -455,15 +455,29 @@ private fun AnimatedTemperature(celsius: Double, unit: TempUnit) {
         },
         label = "temperature"
     ) { target ->
-        Row(verticalAlignment = Alignment.Top) {
+        val negative = target.startsWith("-")
+        val digits = target.removePrefix("-")
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (negative) {
+                Box(
+                    modifier = Modifier
+                        .padding(bottom = 18.dp)
+                        .width(26.dp)
+                        .height(6.dp)
+                        .background(
+                            MaterialTheme.colorScheme.onBackground.copy(alpha = 0.92f),
+                            CircleShape
+                        )
+                )
+                Spacer(Modifier.width(5.dp))
+            }
             Text(
-                text = target,
+                text = digits,
                 fontSize = 104.sp,
                 lineHeight = 100.sp,
                 fontWeight = FontWeight.Light,
-                letterSpacing = (-6).sp,
-                color = MaterialTheme.colorScheme.onBackground,
-
+                letterSpacing = (-4).sp,
+                color = MaterialTheme.colorScheme.onBackground
             )
             Text(
                 text = "°",
