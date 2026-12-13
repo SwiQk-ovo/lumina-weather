@@ -39,6 +39,10 @@
 apk/浮光天气-v1.0.0.apk
 ```
 
+或从 GitHub Release 下载：
+
+https://github.com/SwiQk-ovo/lumina-weather/releases/tag/v1.0.0
+
 或使用 ADB：
 
 ```powershell
